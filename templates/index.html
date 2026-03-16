@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Интернет магазин</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+
+<h1>Интернет-магазин</h1>
+
+<h2>Товары</h2>
+<button onclick="loadProducts()">Показать товары</button>
+<ul id="products"></ul>
+
+<h2>Проверить заказ</h2>
+<input id="order_id" placeholder="Номер заказа">
+<input id="password" placeholder="Пароль">
+<button onclick="checkOrder()">Проверить</button>
+
+<pre id="result"></pre>
+
+</div>
+
+<script>
+async function loadProducts(){
+    const res = await fetch("/products")
+    const data = await res.json()
+
+    const list = document.getElementById("products")
+    list.innerHTML = ""
+
+    data.forEach(p=>{
+        const li = document.createElement("li")
+        li.innerText = p.name + " — " + p.price + " руб."
+        list.appendChild(li)
+    })
+}
+
+async function checkOrder(){
+    const order_id = document.getElementById("order_id").value
+    const password = document.getElementById("password").value
+
+    const res = await fetch("/order",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            order_id:Number(order_id),
+            password:password
+        })
+    })
+
+    const data = await res.json()
+    document.getElementById("result").innerText =
+        JSON.stringify(data,null,2)
+}
+</script>
+
+</body>
+</html>
